@@ -91,7 +91,7 @@ Model-specific settings go in `options`, for example `generate_video(model="seed
 
 | Family | Models |
 |---|---|
-| **Nano Banana** | `nano-banana-pro`, `nano-banana-2`, `nano-banana-2-lite` (images) |
+| **Nano Banana** | `nano-banana-pro`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-2-lite` (images) |
 | **GPT Image** | `gpt-image-2`, `gpt-image-2.5-lower` (images) |
 | **Veo / Omni** | `veo-3.1`, `veo-3.1-fast`, `veo-3.1-lite`, `veo-2`, `omni-flash` · extend: `veo-extend` |
 | **Kling** | `kling-video-4-0`, `kling-video-4-0-flash`, `kling-video-3-0`, `kling-video-2-6`, `kling-video-2-5`, `kling-video-2-1-5s`, `kling-video-2-1-10s` · motion control: `kling-video-motion-4`, `kling-video-motion-3`, `kling-video-motion` · edit: `kling-video-3-0-edit` |
@@ -100,7 +100,7 @@ Model-specific settings go in `options`, for example `generate_video(model="seed
 | **Minimax** | `minimax-h3` |
 | **Flux** | `flux-3` |
 | **Vela** | `vela-image` (image), `vela-ai-video` |
-| **Muse** | `muse-ai-video` |
+| **Muse** | `muse-image` (image), `muse-ai-video` |
 
 > [!NOTE]
 > Some models need a Premium plan, and a model can be temporarily unavailable when the SnapGen service is under maintenance or heavy load. The error message says which. `describe_model` shows each model's plan requirement and its current prices, read live from SnapGen's public price list (cached for 5 minutes).

@@ -82,6 +82,9 @@ def _error_message(resp: httpx.Response) -> str:
         return f"Invalid or missing API key. Create one at {CREATE_KEY_URL} and send it in the x-api-key header."
     if code.endswith("PREMIUM_PLAN_REQUIRED"):
         return "This model requires a Premium plan. Upgrade at " + TOP_UP_URL
+    if code == "MODEL_UNDER_MAINTENANCE":
+        return ("This model is temporarily under maintenance on snapgen.ai, so it cannot take new jobs right now. "
+                "Nothing was charged. Try again later or pick another model from list_models.")
     if code in ("NOT_ENOUGH_CREDIT", "NOT_ENOUGH_AND_LOCK_CREDIT"):
         return f"Not enough credits ({code}). Top up at {TOP_UP_URL}"
     if resp.status_code in (502, 503, 504):

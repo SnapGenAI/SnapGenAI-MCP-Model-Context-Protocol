@@ -28,7 +28,7 @@ def test_every_spec_is_internally_consistent():
 
 def test_model_counts_and_families():
     models = registry.all_models()
-    assert len([m for m in models if m.kind in ("image", "video")]) == 35
+    assert len([m for m in models if m.kind in ("image", "video")]) == 37
     assert {m.family for m in models} == {"nano-banana", "grok", "gpt-image", "vela", "veo", "seedance",
                                           "kling", "minimax", "flux", "muse"}
 
@@ -228,3 +228,42 @@ def test_kling_25_and_26_accept_only_5_or_10_seconds_but_30_takes_3_to_15():
 def test_flux_and_minimax_pricing_notes_say_per_second():
     assert "per second" in registry.get_model("flux-3").pricing
     assert "per second" in registry.get_model("minimax-h3").pricing
+
+
+def test_nano_banana_2_1_is_listed_and_sends_its_own_model():
+    ep, f = build("nano-banana-2.1", options={"resolution": "2K"})
+    assert ep == "/generate_image" and f["model"] == "nano-banana-2.1" and f["resolution"] == "2K"
+
+
+def test_nano_banana_history_goes_in_ref_histories_and_urls_are_capped():
+    # The backend reads previous generations from `ref_histories`; `ref_history` would be dropped silently.
+    _, f = build("nano-banana-pro", history_uuids=["h1"], image_urls=["u1"])
+    assert f["ref_histories"] == ["h1"] and f["file_urls"] == ["u1"] and "ref_history" not in f
+    with pytest.raises(SnapGenError, match="at most 5"):
+        build("nano-banana-pro", image_urls=[f"u{i}" for i in range(6)])
+
+
+def test_muse_image_request():
+    ep, f = build("muse-image", options={"orientation": "square"}, image_urls=["u1", "u2"], history_uuids=["h1"])
+    assert ep == "/imagen/muse" and "model" not in f
+    assert f["orientation"] == "square" and f["file_urls"] == ["u1", "u2"] and f["ref_history"] == ["h1"]
+
+
+def test_muse_video_takes_several_references():
+    _, f = build("muse-ai-video", image_urls=[f"u{i}" for i in range(10)], history_uuids=["h1"])
+    assert len(f["file_urls"]) == 10 and f["ref_history"] == ["h1"]
+    with pytest.raises(SnapGenError, match="at most 10"):
+        build("muse-ai-video", image_urls=[f"u{i}" for i in range(11)])
+
+
+def test_vela_video_takes_one_history_uuid():
+    with pytest.raises(SnapGenError, match="at most 1"):
+        build("vela-ai-video", history_uuids=["h1", "h2"])
+
+
+@respx.mock
+async def test_model_under_maintenance_is_explained():
+    respx.post(f"{BASE}/imagen/vela").mock(return_value=httpx.Response(
+        400, json={"detail": {"error_code": "MODEL_UNDER_MAINTENANCE", "error_message": "under maintenance"}}))
+    with pytest.raises(SnapGenError, match="temporarily under maintenance"):
+        await server.generate_image("a cat", model="vela-image")

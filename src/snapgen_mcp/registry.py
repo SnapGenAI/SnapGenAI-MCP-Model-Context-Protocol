@@ -107,6 +107,7 @@ def _add(spec: ModelSpec) -> None:
 # ---------------------------------------------------------------- images: nano banana
 for _m, _s in (("nano-banana-pro", "Highest quality Nano Banana. Rate limited to 5 req/min, 100/hour."),
                ("nano-banana-2", "Nano Banana 2."),
+               ("nano-banana-2.1", "Nano Banana 2.1, the newer Nano Banana 2."),
                ("nano-banana-2-lite", "Cheapest, fastest Nano Banana.")):
     _add(ModelSpec(
         id=_m, family="nano-banana", kind="image", endpoint="/generate_image", send_model=_m, summary=_s,
@@ -118,7 +119,9 @@ for _m, _s in (("nano-banana-pro", "Highest quality Nano Banana. Rate limited to
                 "Graphic Design 3D", "Illustration", "Photorealistic", "Portrait", "Portrait Cinematic",
                 "Portrait Fashion", "Ray Traced", "Stock Photo", "Watercolor")),
         },
-        image_urls=Refs("file_urls"), history=Refs("ref_history", 1),
+        # The backend takes up to 5 reference image URLs, and previous generations as `ref_histories`
+        # (a `ref_history` field is silently ignored there, so references were being dropped).
+        image_urls=Refs("file_urls", 5), history=Refs("ref_histories", 1),
     ))
 
 # ---------------------------------------------------------------- images: others
@@ -164,6 +167,15 @@ _add(ModelSpec(
     image_urls=Refs("file_url", 1), history=Refs("ref_history", 1), exclusive_refs=True,
     pricing="Flat rate per request.", price_name="vela-ai-image",
     notes="Provide at most ONE reference (image URL or history uuid).",
+))
+
+_add(ModelSpec(
+    id="muse-image", family="muse", kind="image", endpoint="/imagen/muse", premium=True,
+    summary="Muse AI image: one image per request, from text or up to 10 reference images.",
+    params={"orientation": P("str", choices=("landscape", "portrait", "square"), default="landscape")},
+    image_urls=Refs("file_urls", 10), history=Refs("ref_history", 1),
+    pricing="Flat rate per image.", price_name="meta-ai-image",
+    notes="Up to 10 references in total (image URLs plus at most one previous image generation uuid).",
 ))
 
 # ---------------------------------------------------------------- video: Veo / Omni
@@ -417,18 +429,19 @@ _add(ModelSpec(
         "resolution": P("str", choices=("480p", "720p"), default="480p"),
         "duration": P("int", choices=(5,), default=5),
     },
-    image_urls=Refs("file_urls", 12), history=Refs("ref_history", 12),
-    notes="First image = start frame, second = end frame. History uuids must be IMAGE generations.",
+    image_urls=Refs("file_urls", 12), history=Refs("ref_history", 1),
+    notes="First image = start frame, second = end frame. At most one history uuid, and it must be an IMAGE "
+          "generation; it comes before any image URLs.",
 ))
 _add(ModelSpec(
     id="muse-ai-video", family="muse", kind="video", endpoint="/video-gen/muse", send_model="muse-ai-video",
-    premium=True, summary="Muse AI video: always 10s, text-to-video or one image animated. Takes 1-5 minutes.",
+    premium=True, summary="Muse AI video: always 10s, text-to-video or up to 10 reference images. Takes 1-5 min.",
     params={
         "orientation": P("str", choices=("portrait", "vertical", "landscape", "square"), default="portrait"),
         "duration": P("int", choices=(10,), default=10),
     },
-    image_urls=Refs("file_urls", 1), history=Refs("ref_history", 1), exclusive_refs=True,
-    notes="At most ONE reference (image URL or image history uuid). Resolution is fixed.",
+    image_urls=Refs("file_urls", 10), history=Refs("ref_history", 1),
+    notes="Up to 10 references in total (image URLs plus at most one image history uuid). Resolution is fixed.",
 ))
 
 

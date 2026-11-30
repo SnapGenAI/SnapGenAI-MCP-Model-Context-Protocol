@@ -28,8 +28,8 @@ def test_every_spec_is_internally_consistent():
 
 def test_model_counts_and_families():
     models = registry.all_models()
-    assert len([m for m in models if m.kind in ("image", "video")]) == 37
-    assert {m.family for m in models} == {"nano-banana", "grok", "gpt-image", "vela", "veo", "seedance",
+    assert len([m for m in models if m.kind in ("image", "video")]) == 35
+    assert {m.family for m in models} == {"nano-banana", "grok", "gpt-image", "veo", "seedance",
                                           "kling", "minimax", "flux", "muse"}
 
 
@@ -146,10 +146,10 @@ async def test_storyboard_validation_and_send():
 
 @respx.mock
 async def test_premium_required_message():
-    respx.post(f"{BASE}/imagen/vela").mock(return_value=httpx.Response(
+    respx.post(f"{BASE}/imagen/muse").mock(return_value=httpx.Response(
         403, json={"detail": {"error_code": "PREMIUM_PLAN_REQUIRED"}}))
     with pytest.raises(SnapGenError, match="Premium"):
-        await server.generate_image("a cat", model="vela-image")
+        await server.generate_image("a cat", model="muse-image")
 
 
 def test_seedance_always_sends_mode():
@@ -256,14 +256,16 @@ def test_muse_video_takes_several_references():
         build("muse-ai-video", image_urls=[f"u{i}" for i in range(11)])
 
 
-def test_vela_video_takes_one_history_uuid():
-    with pytest.raises(SnapGenError, match="at most 1"):
-        build("vela-ai-video", history_uuids=["h1", "h2"])
+def test_vela_is_removed():
+    # Vela is permanently disabled on uapi, so it must not be offered.
+    for model in ("vela-image", "vela-ai-video"):
+        with pytest.raises(SnapGenError, match="Unknown model"):
+            registry.get_model(model)
 
 
 @respx.mock
 async def test_model_under_maintenance_is_explained():
-    respx.post(f"{BASE}/imagen/vela").mock(return_value=httpx.Response(
+    respx.post(f"{BASE}/imagen/muse").mock(return_value=httpx.Response(
         400, json={"detail": {"error_code": "MODEL_UNDER_MAINTENANCE", "error_message": "under maintenance"}}))
     with pytest.raises(SnapGenError, match="temporarily under maintenance"):
-        await server.generate_image("a cat", model="vela-image")
+        await server.generate_image("a cat", model="muse-image")

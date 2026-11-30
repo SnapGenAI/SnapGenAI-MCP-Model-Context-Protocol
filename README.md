@@ -15,8 +15,8 @@
 ## ✨ Features
 
 - **🔌 Works With Your Assistant** — Connects to Claude Code, Codex, Cursor and any MCP client, locally over stdio or hosted over Streamable HTTP.
-- **🎬 Text-to-Video & Image-to-Video** — 28 video models across Veo, Kling, Seedance, Grok, Minimax, Flux, Vela and Muse, from quick drafts to cinematic clips.
-- **🖼️ Image Generation** — 7 image models, including the Nano Banana family, GPT Image, Grok and Vela.
+- **🎬 Text-to-Video & Image-to-Video** — 27 video models across Veo, Kling, Seedance, Grok, Minimax, Flux and Muse, from quick drafts to cinematic clips.
+- **🖼️ Image Generation** — 8 image models, including the Nano Banana family, GPT Image, Grok and Muse.
 - **🧩 Reference Media** — Guide a generation with images, videos, audio or earlier generations. Limits are per model and the assistant can read them.
 - **⏩ Extend Video** — Continue a Veo, Grok or Seedance clip from its last frame, keeping the motion, look and lighting.
 - **🎞️ Storyboards** — Chain 2–10 Grok scenes into one merged video.
@@ -99,7 +99,6 @@ Model-specific settings go in `options`, for example `generate_video(model="seed
 | **Grok** | `grok-image` (image), `grok-3`, `grok-lower`, `grok-1.5-lite` (video) · extend: `grok-extend`, `grok-1.5-lite-extend` · storyboard: `grok-storyboard` |
 | **Minimax** | `minimax-h3` |
 | **Flux** | `flux-3` |
-| **Vela** | `vela-image` (image), `vela-ai-video` |
 | **Muse** | `muse-image` (image), `muse-ai-video` |
 
 > [!NOTE]

@@ -157,17 +157,6 @@ _add(ModelSpec(
     history=Refs("ref_history", 10), pricing="Flat rate per image.",
     notes="No mode/resolution/background options. No reference image URLs: only previous generation uuids.",
 ))
-_add(ModelSpec(
-    id="vela-image", family="vela", kind="image", endpoint="/imagen/vela", premium=True,
-    summary="Vela AI image: 4 variants from text, or 1 edited result from one reference image.",
-    params={
-        "orientation": P("str", choices=("portrait", "vertical", "landscape", "square"), default="portrait"),
-        "resolution": P("str", choices=("480p", "720p"), default="480p"),
-    },
-    image_urls=Refs("file_url", 1), history=Refs("ref_history", 1), exclusive_refs=True,
-    pricing="Flat rate per request.", price_name="vela-ai-image",
-    notes="Provide at most ONE reference (image URL or history uuid).",
-))
 
 _add(ModelSpec(
     id="muse-image", family="muse", kind="image", endpoint="/imagen/muse", premium=True,
@@ -420,18 +409,6 @@ _add(ModelSpec(
         "aspect_ratio": P("str", choices=("16:9", "9:16", "1:1", "3:4", "4:3", "2:1", "21:9")),
     },
     image_urls=Refs("ref_images", 10), pricing="Duration x credits per second.",
-))
-_add(ModelSpec(
-    id="vela-ai-video", family="vela", kind="video", endpoint="/video-gen/vela", send_model="vela-ai-video",
-    premium=True, summary="Vela AI video: 5s clips with optional start and end frames.",
-    params={
-        "orientation": P("str", choices=("portrait", "vertical", "landscape", "square"), default="portrait"),
-        "resolution": P("str", choices=("480p", "720p"), default="480p"),
-        "duration": P("int", choices=(5,), default=5),
-    },
-    image_urls=Refs("file_urls", 12), history=Refs("ref_history", 1),
-    notes="First image = start frame, second = end frame. At most one history uuid, and it must be an IMAGE "
-          "generation; it comes before any image URLs.",
 ))
 _add(ModelSpec(
     id="muse-ai-video", family="muse", kind="video", endpoint="/video-gen/muse", send_model="muse-ai-video",

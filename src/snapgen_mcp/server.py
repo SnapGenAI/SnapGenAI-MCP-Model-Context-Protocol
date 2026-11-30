@@ -158,7 +158,7 @@ async def list_models(kind: Literal["image", "video", "extend", "storyboard"] | 
                       family: str | None = None) -> dict:
     """List available models, optionally filtered by kind (image, video, extend, storyboard) or family.
 
-    Families: nano-banana, grok, gpt-image, vela, veo, seedance, kling, minimax, flux, muse.
+    Families: nano-banana, grok, gpt-image, veo, seedance, kling, minimax, flux, muse.
     Use describe_model for a model's exact options before generating.
     """
     items = [

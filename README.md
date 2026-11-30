@@ -15,8 +15,8 @@
 ## ✨ Features
 
 - **🔌 Works With Your Assistant** — Connects to Claude Code, Codex, Cursor and any MCP client, locally over stdio or hosted over Streamable HTTP.
-- **🎬 Text-to-Video & Image-to-Video** — 28 video models across Veo, Kling, Seedance, Grok, Minimax, Flux, Vela and Muse, from quick drafts to cinematic clips.
-- **🖼️ Image Generation** — 7 image models, including the Nano Banana family, GPT Image, Grok and Vela.
+- **🎬 Text-to-Video & Image-to-Video** — 27 video models across Veo, Kling, Seedance, Grok, Minimax, Flux and Muse, from quick drafts to cinematic clips.
+- **🖼️ Image Generation** — 8 image models, including the Nano Banana family, GPT Image, Grok and Muse.
 - **🧩 Reference Media** — Guide a generation with images, videos, audio or earlier generations. Limits are per model and the assistant can read them.
 - **⏩ Extend Video** — Continue a Veo, Grok or Seedance clip from its last frame, keeping the motion, look and lighting.
 - **🎞️ Storyboards** — Chain 2–10 Grok scenes into one merged video.
@@ -91,7 +91,7 @@ Model-specific settings go in `options`, for example `generate_video(model="seed
 
 | Family | Models |
 |---|---|
-| **Nano Banana** | `nano-banana-pro`, `nano-banana-2`, `nano-banana-2-lite` (images) |
+| **Nano Banana** | `nano-banana-pro`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-2-lite` (images) |
 | **GPT Image** | `gpt-image-2`, `gpt-image-2.5-lower` (images) |
 | **Veo / Omni** | `veo-3.1`, `veo-3.1-fast`, `veo-3.1-lite`, `veo-2`, `omni-flash` · extend: `veo-extend` |
 | **Kling** | `kling-video-4-0`, `kling-video-4-0-flash`, `kling-video-3-0`, `kling-video-2-6`, `kling-video-2-5`, `kling-video-2-1-5s`, `kling-video-2-1-10s` · motion control: `kling-video-motion-4`, `kling-video-motion-3`, `kling-video-motion` · edit: `kling-video-3-0-edit` |
@@ -99,8 +99,7 @@ Model-specific settings go in `options`, for example `generate_video(model="seed
 | **Grok** | `grok-image` (image), `grok-3`, `grok-lower`, `grok-1.5-lite` (video) · extend: `grok-extend`, `grok-1.5-lite-extend` · storyboard: `grok-storyboard` |
 | **Minimax** | `minimax-h3` |
 | **Flux** | `flux-3` |
-| **Vela** | `vela-image` (image), `vela-ai-video` |
-| **Muse** | `muse-ai-video` |
+| **Muse** | `muse-image` (image), `muse-ai-video` |
 
 > [!NOTE]
 > Some models need a Premium plan, and a model can be temporarily unavailable when the SnapGen service is under maintenance or heavy load. The error message says which. `describe_model` shows each model's plan requirement and its current prices, read live from SnapGen's public price list (cached for 5 minutes).

@@ -29,7 +29,7 @@ async def test_get_account():
 @respx.mock
 async def test_generate_image_returns_job():
     respx.post(f"{BASE}/generate_image").mock(return_value=httpx.Response(200, json={
-        "uuid": "abc", "status_desc": "Processing", "model_name": "nano-banana-pro"}))
+        "uuid": "abc", "status_desc": "Processing", "model_name": "nano-banana-2.1"}))
     out = await server.generate_image(prompt="a fox")
     assert out["uuid"] == "abc" and "get_generation" in out["next_step"]
 

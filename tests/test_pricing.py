@@ -18,13 +18,17 @@ def payload(*rows):
 API_ROWS = payload(
     row("grok-video", 15.0, resolution="480p", video_duration=6),
     row("grok-video", 24.0, resolution="480p", video_duration=10),
-    row("sd-2-lower_lower", 6.0, service_mode="lower", resolution="720p", video_duration=5),
+    row("muse-2", 1.0, video_duration=5),
 )
 WEB_ROWS = payload(
     row("grok-video", 999.0, resolution="480p", video_duration=6),  # UAPI rows win when a model has them
-    row("veo-3.1", 100.0, service_mode="stable", resolution="720p"),
-    row("veo-3.1", 100.0, service_mode="unstable", resolution="720p"),  # same price twice: shown once
-    row("veo-3.1-fast", 4.0, resolution="720p"),  # must not leak into veo-3.1
+    row("veo-3.1-lite", 4.0, service_mode="unstable", resolution="720p"),
+    row("veo-3.1-lite", 4.0, service_mode="t2v", resolution="720p"),  # same price twice: shown once
+    row("veo-3.1", 100.0, resolution="720p"),  # must not leak into veo-3.1-lite
+    row("happywan_standard", 8.0, "second", resolution="480p"),
+    row("happywan-prime_standard", 11.0, "second", resolution="480p"),  # must not leak into happywan
+    row("kling-video-4-5-preview_480p", 10.0, "second", resolution="480p"),
+    row("kling-video-4-5-preview_1080p", 26.0, "second", resolution="1080p"),
     row("seedance-2-omni_fast", 22.0, "second", resolution="720p"),  # mode this server does not offer
     row("seedance-2-omni_fast-vip", 29.0, "second", resolution="720p"),
     row("kling-video-2-6_standard", 8.0),  # unit says video, but Kling charges per second
@@ -54,7 +58,7 @@ async def test_describe_model_shows_live_prices_and_caches(monkeypatch):
         {"resolution": "480p", "duration_s": 10, "credits": 24, "per": "video"},
     ]
     assert "estimated_credit" in d["pricing"]["exact_cost"]
-    await server.describe_model("veo-3.1")
+    await server.describe_model("veo-3.1-lite")
     assert route.call_count == 2  # one request per platform, then served from the cache
 
 
@@ -62,14 +66,16 @@ async def test_describe_model_shows_live_prices_and_caches(monkeypatch):
 async def test_model_matching_modes_and_units(monkeypatch):
     mock_price_list(monkeypatch)
     table = await pricing.price_table()
-    assert prices("veo-3.1", table) == [{"resolution": "720p", "credits": 100, "per": "video"}]
+    assert prices("veo-3.1-lite", table) == [{"resolution": "720p", "credits": 4, "per": "video"}]
     assert prices("seedance-2-omni", table) == [
         {"mode": "fast-vip", "resolution": "720p", "credits": 29, "per": "second"}]
     assert prices("kling-video-2-6", table) == [{"mode": "standard", "credits": 8, "per": "second"}]
     assert prices("kling-video-3-0", table) == [
         {"mode": "standard", "resolution": "720p", "credits": 11, "per": "second"}]
-    assert prices("sd-2-lower", table) == [
-        {"mode": "lower", "resolution": "720p", "duration_s": 5, "credits": 6, "per": "video"}]
+    assert prices("muse-2", table) == [{"duration_s": 5, "credits": 1, "per": "started block"}]
+    assert prices("happywan", table) == [{"resolution": "480p", "credits": 8, "per": "second"}]
+    assert [p["mode"] for p in prices("kling-video-4-5-preview", table)] == ["480p", "1080p"]
+    assert prices("kling-video-4-5-draft-upgrade", table) == [{"mode": "1080p", "credits": 26, "per": "second"}]
     assert prices("grok-storyboard", table)[0]["per"] == "scene"
     assert prices("veo-extend", table) == []
 
@@ -78,14 +84,14 @@ async def test_model_matching_modes_and_units(monkeypatch):
 async def test_price_list_down_still_describes_the_model(monkeypatch):
     monkeypatch.setattr(pricing, "_fetch_table", real_fetch_table)
     respx.get(PRICES).mock(return_value=httpx.Response(503))
-    d = await server.describe_model("veo-3.1")
+    d = await server.describe_model("veo-3.1-lite")
     assert d["pricing"]["prices"] == "Live price list unavailable right now."
     assert d["options"]["resolution"]["choices"] == ["720p", "1080p"]
 
 
 async def test_model_missing_from_list():
     pricing._cache[pricing._base_url()] = (float("inf"), {"api": {}, "web": {}})
-    assert "Not in the public price list" in (await server.describe_model("veo-3.1"))["pricing"]["prices"]
+    assert "Not in the public price list" in (await server.describe_model("veo-3.1-lite"))["pricing"]["prices"]
     assert (await server.describe_model("veo-extend"))["pricing"]["prices"] == "Same as the original video's model."
 
 

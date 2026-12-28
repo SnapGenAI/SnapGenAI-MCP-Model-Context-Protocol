@@ -78,7 +78,7 @@
 | `describe_model` | no | One model's options with allowed values, reference limits, and live credit prices |
 | `generate_image` | yes | Start an image job, returns a uuid |
 | `generate_video` | yes | Start a video job, returns a uuid |
-| `extend_video` | yes | Continue a Veo, Grok or Seedance video from its last frame |
+| `extend_video` | yes | Continue a Veo, Omni, Grok or Seedance video, or upgrade a Seedance 2.5 / Kling 4.5 draft |
 | `generate_storyboard` | yes | Multi-scene Grok video (2–10 scenes) |
 | `get_generation` | no | Check a job; returns image or video URLs when done (inline preview where supported) |
 | `upload_media` | no | Upload a reference file from a local path (stdio); returns a URL for `reference_*_urls` |
@@ -91,15 +91,18 @@ Model-specific settings go in `options`, for example `generate_video(model="seed
 
 | Family | Models |
 |---|---|
-| **Nano Banana** | `nano-banana-pro`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-2-lite` (images) |
-| **GPT Image** | `gpt-image-2`, `gpt-image-2.5-lower` (images) |
-| **Veo / Omni** | `veo-3.1`, `veo-3.1-fast`, `veo-3.1-lite`, `veo-2`, `omni-flash` · extend: `veo-extend` |
-| **Kling** | `kling-video-4-0`, `kling-video-4-0-flash`, `kling-video-3-0`, `kling-video-2-6`, `kling-video-2-5`, `kling-video-2-1-5s`, `kling-video-2-1-10s` · motion control: `kling-video-motion-4`, `kling-video-motion-3`, `kling-video-motion` · edit: `kling-video-3-0-edit` |
-| **Seedance** | `seedance-2-omni`, `seedance-2-mini`, `seedance-2-5-omni`, `sd-2-lower`, `sd-2-5-lower` · extend: `seedance-extend` |
+| **Nano Banana** | `nano-banana-2.1` (default), `nano-banana-3` (up to 8K), `nano-banana-2-lite` (images) |
+| **GPT Image** | `gpt-image-2`, `gpt-image-2.5-lower`, `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst` (images) |
+| **Veo / Omni** | `veo-3.1-lite` (default), `omni-1.2-flash` · extend: `veo-extend` |
+| **Kling** | `kling-video-4-5-preview`, `kling-video-4-0`, `kling-video-4-0-flash`, `kling-video-3-0`, `kling-video-2-6`, `kling-video-2-5` · motion control: `kling-video-motion-4`, `kling-video-motion-3`, `kling-video-motion` · edit: `kling-video-3-0-edit` · draft upgrade: `kling-video-4-5-draft-upgrade` |
+| **Seedance** | `seedance-2.6`, `seedance-2.6-flash`, `seedance-2-5-omni`, `seedance-2.5-flash`, `seedance-2.5-draft`, `seedance-2-omni`, `seedance-2-mini` · extend: `seedance-extend` · draft upgrade: `seedance-2.5-draft-upgrade` |
+| **HappyWan** | `happywan`, `happywan-prime` |
 | **Grok** | `grok-image` (image), `grok-3`, `grok-lower`, `grok-1.5-lite` (video) · extend: `grok-extend`, `grok-1.5-lite-extend` · storyboard: `grok-storyboard` |
 | **Minimax** | `minimax-h3` |
 | **Flux** | `flux-3` |
-| **Muse** | `muse-image` (image), `muse-ai-video` |
+| **Muse** | `muse-image` (image), `muse-2`, `muse-ai-video` |
+
+Older models (`nano-banana-pro`, `nano-banana-2`, `veo-3.1`, `veo-3.1-fast`, `veo-2`, `omni-flash`, `sd-2-lower`, `sd-2-5-lower`, Kling 2.1) are no longer offered: the API refuses them.
 
 > [!NOTE]
 > Some models need a Premium plan, and a model can be temporarily unavailable when the SnapGen service is under maintenance or heavy load. The error message says which. `describe_model` shows each model's plan requirement and its current prices, read live from SnapGen's public price list (cached for 5 minutes).

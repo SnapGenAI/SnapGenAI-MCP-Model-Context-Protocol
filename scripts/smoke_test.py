@@ -154,7 +154,7 @@ async def main_async(args) -> int:
         assert "Missing API key" in text, f"unclear message: {text[:160]}"
 
     async def validation_is_local():
-        err, text = await call(url, "generate_image", {"prompt": "smoke test", "model": "veo-2"}, timeout=timeout)
+        err, text = await call(url, "generate_image", {"prompt": "smoke test", "model": "veo-3.1-lite"}, timeout=timeout)
         assert err and "generate_video" in text, f"wrong-kind model not rejected clearly: {text[:160]}"
         err, text = await call(url, "generate_video", {"prompt": "smoke test", "model": "no-such-model"}, timeout=timeout)
         assert err and "Unknown model" in text, f"unknown model not rejected clearly: {text[:160]}"

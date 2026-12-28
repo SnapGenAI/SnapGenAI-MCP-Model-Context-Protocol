@@ -199,7 +199,7 @@ async def test_generate_image_forwards_key_and_form_fields(stack):
 
 async def test_validation_errors_do_not_reach_uapi(stack):
     before = len(stack["uapi"].seen)
-    res = await call(stack, "generate_image", {"prompt": "x", "model": "veo-2"}, headers={"x-api-key": "key-v"})
+    res = await call(stack, "generate_image", {"prompt": "x", "model": "veo-3.1-lite"}, headers={"x-api-key": "key-v"})
     assert res.isError and "generate_video" in text(res)
     assert len(stack["uapi"].seen) == before
 

@@ -158,7 +158,7 @@ async def list_models(kind: Literal["image", "video", "extend", "storyboard"] | 
                       family: str | None = None) -> dict:
     """List available models, optionally filtered by kind (image, video, extend, storyboard) or family.
 
-    Families: nano-banana, grok, gpt-image, veo, seedance, kling, minimax, flux, muse.
+    Families: nano-banana, grok, gpt-image, veo, seedance, kling, happywan, minimax, flux, muse.
     Use describe_model for a model's exact options before generating.
     """
     items = [
@@ -178,7 +178,7 @@ async def describe_model(model: str) -> dict:
 @mcp.tool(annotations=_CREDIT_GENERATION)
 async def generate_image(
     prompt: str,
-    model: str = "nano-banana-pro",
+    model: str = "nano-banana-2.1",
     options: dict[str, Any] | None = None,
     reference_image_urls: list[str] | None = None,
     reference_history_uuids: list[str] | None = None,
@@ -198,7 +198,7 @@ async def generate_image(
 @mcp.tool(annotations=_CREDIT_GENERATION)
 async def generate_video(
     prompt: str,
-    model: str = "veo-3.1-fast",
+    model: str = "veo-3.1-lite",
     options: dict[str, Any] | None = None,
     reference_image_urls: list[str] | None = None,
     reference_video_urls: list[str] | None = None,
@@ -221,16 +221,18 @@ async def generate_video(
 
 @mcp.tool(annotations=_CREDIT_GENERATION)
 async def extend_video(
-    model: Literal["veo-extend", "grok-extend", "grok-1.5-lite-extend", "seedance-extend"],
+    model: Literal["veo-extend", "grok-extend", "grok-1.5-lite-extend", "seedance-extend",
+                   "seedance-2.5-draft-upgrade", "kling-video-4-5-draft-upgrade"],
     video_uuid: str,
-    prompt: str,
+    prompt: str = "",
     options: dict[str, Any] | None = None,
     ctx: Context | None = None,
 ) -> dict:
-    """Continue an existing video from its last frame. COSTS CREDITS: tell the user before calling.
+    """Continue an existing video from its last frame, or upgrade a draft. COSTS CREDITS: tell the user before calling.
 
     `video_uuid` is the uuid of a completed video made with the matching family (veo, grok, seedance).
-    Storyboards cannot be extended.
+    Storyboards cannot be extended. The two draft-upgrade models re-render a finished 480p seedance-2.5-draft or
+    kling-video-4-5-preview video at a higher resolution and need no prompt.
     Describe what happens next in `prompt`. Returns a job uuid; poll get_generation.
     """
     spec = registry.get_model(model, "extend")

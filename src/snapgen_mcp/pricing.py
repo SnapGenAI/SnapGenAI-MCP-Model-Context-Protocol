@@ -90,9 +90,11 @@ def prices_for(spec: ModelSpec, table: Table) -> list[dict[str, Any]]:
         if matched:
             break
 
+    if spec.price_modes:
+        matched = [(m, r) for m, r in matched if m in spec.price_modes] or matched
     # Rows for modes this server does not offer (e.g. seedance-2-omni "fast" vs our "fast-vip") would mislead.
     mode = spec.params.get("mode")
-    if mode and mode.choices:
+    if mode and mode.choices and not spec.price_modes:
         offered = [(m, r) for m, r in matched if not m or m in mode.choices]
         matched = offered or matched
 
